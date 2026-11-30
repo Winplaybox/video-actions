@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "winplaybox-YT/video-core",
+    "apt": [
+      "ffmpeg"
+    ],
+    "run": [
+      "npm ci",
+      "npm run check",
+      "./smoke/run.sh"
+    ]
+  },
+  {
+    "repo": "winplaybox-YT/style-neon-arcade",
+    "core": "954110acc106d3dab44aa509bbd42d02e674b3e6",
+    "apt": [
+      "ffmpeg"
+    ],
+    "run": [
+      "npm ci",
+      "npm run core",
+      "npm run check",
+      "./smoke/run.sh"
+    ]
+  }
+]

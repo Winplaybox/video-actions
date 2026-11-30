@@ -1,0 +1,26 @@
+name: Install a private Winplaybox package
+description: Checks out a private repo at a pinned ref with a read-only token, builds it and packs it into a tarball.
+inputs:
+  repo: { description: "owner/name, e.g. winplaybox-YT/video-core", required: true }
+  ref: { description: "tag or SHA to pin", required: true }
+  token: { description: "read-only token (secrets.WINPLAYBOX_PRIVATE_TOKEN)", required: true }
+outputs:
+  tarball: { description: "absolute path of the packed .tgz", value: "${{ steps.pack.outputs.tarball }}" }
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: ${{ inputs.repo }}
+        ref: ${{ inputs.ref }}
+        token: ${{ inputs.token }}
+        path: .private/${{ inputs.repo }}
+        persist-credentials: false
+    - id: pack
+      shell: bash
+      working-directory: .private/${{ inputs.repo }}
+      run: |
+        npm ci --no-audit --no-fund
+        npm run build --if-present
+        file="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+        echo "tarball=$RUNNER_TEMP/$file" >> "$GITHUB_OUTPUT"
