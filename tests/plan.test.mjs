@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pending } from "../scripts/plan-private-checks.mjs";
+import { pending, stale } from "../scripts/plan-private-checks.mjs";
 
 const repos = [{ repo: "W/a", run: ["x"] }, { repo: "W/b", run: ["y"] }];
 
@@ -20,4 +20,11 @@ test("report maps each check job to a commit status", async () => {
   assert.deepEqual(verdict(item, [{ name: "W/a@1", conclusion: "success" }]), ["success", "all checks passed"]);
   assert.deepEqual(verdict(item, [{ name: "W/a@1", conclusion: "failure", steps: [{ name: "Run checks", conclusion: "failure" }] }]), ["failure", "failed: Run checks"]);
   assert.deepEqual(verdict(item, [{ name: "W/a@2", conclusion: "success" }]), ["error", "check job did not run"]);
+});
+
+test("only old pending statuses are stale", () => {
+  const now = Date.parse("2026-12-01T10:00:00Z");
+  assert.equal(stale({ state: "pending", updated_at: "2026-12-01T07:00:00Z" }, now), true);
+  assert.equal(stale({ state: "pending", updated_at: "2026-12-01T09:30:00Z" }, now), false);
+  assert.equal(stale({ state: "failure", updated_at: "2026-11-01T00:00:00Z" }, now), false);
 });
