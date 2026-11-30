@@ -23,7 +23,10 @@ async function main() {
   const statuses = {};
   for (const r of selected) {
     if (process.env.ONLY_SHA) {
-      heads[r.repo] = [process.env.ONLY_SHA];
+      // A bare sha is checked only in the repos that contain it; posting a status elsewhere would fail the whole plan.
+      const sha = process.env.ONLY_SHA.trim();
+      const found = await gh(token, `/repos/${r.repo}/commits/${sha}`).then((c) => c.sha, () => null);
+      heads[r.repo] = found ? [found] : [];
       continue;
     }
     const meta = await gh(token, `/repos/${r.repo}`);
