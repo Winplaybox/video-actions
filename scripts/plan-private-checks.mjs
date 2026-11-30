@@ -1,0 +1,50 @@
+// Lists commits in the private repos (open PR heads + default branch) that have no video-actions/check status yet.
+import fs from "node:fs";
+
+export const CONTEXT = "video-actions/check";
+
+export function pending(repos, heads, statuses, limit = 10) {
+  const out = [];
+  for (const r of repos) {
+    for (const sha of new Set(heads[r.repo] ?? [])) {
+      if (!statuses[`${r.repo}@${sha}`]) out.push({ ...r, sha });
+    }
+  }
+  return out.slice(0, limit);
+}
+
+async function gh(token, path) {
+  const res = await fetch(`https://api.github.com${path}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+  });
+  if (!res.ok) throw new Error(`GET ${path}: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+async function main() {
+  const token = process.env.WINPLAYBOX_PRIVATE_TOKEN;
+  const repos = JSON.parse(fs.readFileSync(new URL("../private-repos.json", import.meta.url), "utf8"));
+  const only = process.env.ONLY_REPO;
+  const selected = repos.filter((r) => !only || r.repo === only);
+  const heads = {};
+  const statuses = {};
+  for (const r of selected) {
+    if (process.env.ONLY_SHA) {
+      heads[r.repo] = [process.env.ONLY_SHA];
+      continue;
+    }
+    const meta = await gh(token, `/repos/${r.repo}`);
+    const main = await gh(token, `/repos/${r.repo}/commits/${meta.default_branch}`);
+    const prs = await gh(token, `/repos/${r.repo}/pulls?state=open&per_page=50`);
+    heads[r.repo] = [main.sha, ...prs.map((p) => p.head.sha)];
+    for (const sha of heads[r.repo]) {
+      const s = await gh(token, `/repos/${r.repo}/commits/${sha}/status`);
+      if (s.statuses.some((x) => x.context === CONTEXT)) statuses[`${r.repo}@${sha}`] = true;
+    }
+  }
+  const todo = pending(selected, heads, statuses);
+  console.log(`${todo.length} commit(s) to check: ${todo.map((t) => `${t.repo}@${t.sha.slice(0, 7)}`).join(", ") || "none"}`);
+  fs.appendFileSync(process.env.GITHUB_OUTPUT ?? "/dev/stdout", `matrix=${JSON.stringify({ include: todo })}\ncount=${todo.length}\n`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();

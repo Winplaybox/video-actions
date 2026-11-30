@@ -1,0 +1,23 @@
+name: Self test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: node --test tests/*.test.mjs
+      - run: bash -n scripts/set-status.sh
+      - name: Workflows never expose secrets to pull_request code
+        run: |
+          ! grep -l "secrets\." .github/workflows/*.yml | xargs -r grep -lE "^\s*(pull_request_target|pull_request):" | grep -v self-test.yml
+      - name: Lint YAML
+        run: |
+          pipx run yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github/ private-package/

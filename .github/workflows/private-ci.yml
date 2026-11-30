@@ -1,0 +1,78 @@
+name: Private repo checks
+# Actions don't run in private Winplaybox repos, so their PRs and main are checked here and the result is
+# posted back as the "video-actions/check" commit status. Never triggered by pull_request: the token is
+# only ever available to this repo's own workflow code.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      repo: { description: "only this private repo (owner/name)", required: false }
+      sha: { description: "only this commit (re-check it even if it has a status)", required: false }
+permissions:
+  contents: read
+concurrency:
+  group: private-ci
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - id: plan
+        env:
+          WINPLAYBOX_PRIVATE_TOKEN: ${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}
+          ONLY_REPO: ${{ inputs.repo }}
+          ONLY_SHA: ${{ inputs.sha }}
+        run: |
+          if [ -z "$WINPLAYBOX_PRIVATE_TOKEN" ]; then
+            echo "::warning::WINPLAYBOX_PRIVATE_TOKEN is not set; nothing to check."
+            echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"; echo "count=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          node scripts/plan-private-checks.mjs
+  check:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.repo }}@${{ matrix.sha }}
+    env:
+      WINPLAYBOX_PRIVATE_TOKEN: ${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: video-actions }
+      - run: video-actions/scripts/set-status.sh "${{ matrix.repo }}" "${{ matrix.sha }}" pending "running in video-actions"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.sha }}
+          token: ${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - if: join(matrix.apt, ' ') != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ${{ join(matrix.apt, ' ') }}
+      - name: Run checks
+        working-directory: target
+        env:
+          WINPLAYBOX_PRIVATE_TOKEN: ""
+          RUN: ${{ join(matrix.run, '\n') }}
+        run: |
+          while IFS= read -r cmd; do
+            [ -n "$cmd" ] || continue
+            echo "::group::$cmd"; bash -c "$cmd"; echo "::endgroup::"
+          done < <(printf '%b\n' "$RUN")
+      - if: success()
+        run: video-actions/scripts/set-status.sh "${{ matrix.repo }}" "${{ matrix.sha }}" success "all checks passed"
+      - if: failure() || cancelled()
+        run: video-actions/scripts/set-status.sh "${{ matrix.repo }}" "${{ matrix.sha }}" failure "checks failed"

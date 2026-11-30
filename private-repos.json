@@ -1,0 +1,7 @@
+[
+  {
+    "repo": "Winplaybox/video-core",
+    "apt": ["ffmpeg"],
+    "run": ["npm ci", "npm run check", "./smoke/run.sh"]
+  }
+]
