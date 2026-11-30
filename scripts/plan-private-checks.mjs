@@ -30,7 +30,10 @@ async function main() {
     if (process.env.ONLY_SHA) {
       // A bare sha is checked only in the repos that contain it; posting a status elsewhere would fail the whole plan.
       const sha = process.env.ONLY_SHA.trim();
-      const found = await gh(token, `/repos/${r.repo}/commits/${sha}`).then((c) => c.sha, () => null);
+      const found = await gh(token, `/repos/${r.repo}/commits/${sha}`).then(
+        (c) => c.sha,
+        (e) => { if (/: (404|422) /.test(e.message)) return null; throw e; }
+      );
       heads[r.repo] = found ? [found] : [];
       continue;
     }
@@ -42,6 +45,9 @@ async function main() {
       const s = await gh(token, `/repos/${r.repo}/commits/${sha}/status`);
       if (s.statuses.some((x) => x.context === CONTEXT && !stale(x))) statuses[`${r.repo}@${sha}`] = true;
     }
+  }
+  if (process.env.ONLY_SHA && !Object.values(heads).some((h) => h.length)) {
+    throw new Error(`commit ${process.env.ONLY_SHA} not found in ${selected.map((r) => r.repo).join(", ") || "any listed repo"}`);
   }
   const todo = pending(selected, heads, statuses);
   console.log(`${todo.length} commit(s) to check: ${todo.map((t) => `${t.repo}@${t.sha.slice(0, 7)}`).join(", ") || "none"}`);
