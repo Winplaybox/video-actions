@@ -1,7 +1,8 @@
 // Lists commits in the private repos (open PR heads + default branch) that have no video-actions/check status yet.
 import fs from "node:fs";
+import { CONTEXT, gh, setStatus } from "./github.mjs";
 
-export const CONTEXT = "video-actions/check";
+export { CONTEXT };
 
 export function pending(repos, heads, statuses, limit = 10) {
   const out = [];
@@ -11,14 +12,6 @@ export function pending(repos, heads, statuses, limit = 10) {
     }
   }
   return out.slice(0, limit);
-}
-
-async function gh(token, path) {
-  const res = await fetch(`https://api.github.com${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-  });
-  if (!res.ok) throw new Error(`GET ${path}: ${res.status} ${await res.text()}`);
-  return res.json();
 }
 
 async function main() {
@@ -44,6 +37,7 @@ async function main() {
   }
   const todo = pending(selected, heads, statuses);
   console.log(`${todo.length} commit(s) to check: ${todo.map((t) => `${t.repo}@${t.sha.slice(0, 7)}`).join(", ") || "none"}`);
+  if (process.env.POST_PENDING) for (const t of todo) await setStatus(token, t.repo, t.sha, "pending", "running in video-actions");
   fs.appendFileSync(process.env.GITHUB_OUTPUT ?? "/dev/stdout", `matrix=${JSON.stringify({ include: todo })}\ncount=${todo.length}\n`);
 }
 

@@ -13,3 +13,11 @@ test("only unchecked commits are planned, once each", () => {
 test("caps the batch", () => {
   assert.equal(pending(repos, { "W/a": ["1", "2", "3"] }, {}, 2).length, 2);
 });
+
+test("report maps each check job to a commit status", async () => {
+  const { verdict } = await import("../scripts/report-statuses.mjs");
+  const item = { repo: "W/a", sha: "1" };
+  assert.deepEqual(verdict(item, [{ name: "W/a@1", conclusion: "success" }]), ["success", "all checks passed"]);
+  assert.deepEqual(verdict(item, [{ name: "W/a@1", conclusion: "failure", steps: [{ name: "Run checks", conclusion: "failure" }] }]), ["failure", "failed: Run checks"]);
+  assert.deepEqual(verdict(item, [{ name: "W/a@2", conclusion: "success" }]), ["error", "check job did not run"]);
+});
