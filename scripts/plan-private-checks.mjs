@@ -18,7 +18,7 @@ async function main() {
   const token = process.env.WINPLAYBOX_PRIVATE_TOKEN;
   const repos = JSON.parse(fs.readFileSync(new URL("../private-repos.json", import.meta.url), "utf8"));
   const only = process.env.ONLY_REPO;
-  const selected = repos.filter((r) => !only || r.repo === only);
+  const selected = repos.filter((r) => !only || r.repo.toLowerCase() === only.trim().toLowerCase());
   const heads = {};
   const statuses = {};
   for (const r of selected) {
