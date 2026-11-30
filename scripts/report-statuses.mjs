@@ -13,8 +13,9 @@ export function verdict(item, jobs) {
 
 async function main() {
   const { include } = JSON.parse(process.env.MATRIX);
-  const { GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: run, GITHUB_RUN_ATTEMPT: attempt, GITHUB_TOKEN } = process.env;
-  const { jobs } = await gh(GITHUB_TOKEN, `/repos/${repo}/actions/runs/${run}/attempts/${attempt}/jobs?per_page=100`);
+  const { GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: run, GITHUB_TOKEN } = process.env;
+  // filter=latest: each job's latest attempt, so a "re-run failed jobs" attempt still sees the jobs that passed before.
+  const { jobs } = await gh(GITHUB_TOKEN, `/repos/${repo}/actions/runs/${run}/jobs?filter=latest&per_page=100`);
   for (const item of include) {
     const [state, description] = verdict(item, jobs);
     await setStatus(process.env.WINPLAYBOX_PRIVATE_TOKEN, item.repo, item.sha, state, description);
