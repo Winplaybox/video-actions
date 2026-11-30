@@ -35,7 +35,7 @@ async function main() {
     heads[r.repo] = [main.sha, ...prs.map((p) => p.head.sha)];
     for (const sha of heads[r.repo]) {
       const s = await gh(token, `/repos/${r.repo}/commits/${sha}/status`);
-      if (s.statuses.some((x) => x.context === CONTEXT)) statuses[`${r.repo}@${sha}`] = true;
+      if (s.statuses.some((x) => x.context === CONTEXT && !stale(x))) statuses[`${r.repo}@${sha}`] = true;
     }
   }
   const todo = pending(selected, heads, statuses);
