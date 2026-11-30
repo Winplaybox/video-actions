@@ -7,7 +7,7 @@ is checked out at run time with a read-only token, and nothing private is commit
 ## Secret
 
 `WINPLAYBOX_PRIVATE_TOKEN`: a fine-grained token, resource owner Winplaybox, repos `video-core` + `style-*`,
-permissions **Contents: Read** and **Commit statuses: Read and write**.
+permissions **Contents: Read**, **Pull requests: Read** (to list open PRs) and **Commit statuses: Read and write**.
 
 ## What's here
 
@@ -27,4 +27,5 @@ permissions **Contents: Read** and **Commit statuses: Read and write**.
 ## Rules
 
 - Workflows that read secrets run only on `schedule` / `workflow_dispatch`, never `pull_request` (self-test enforces it).
-- Logs are public: they show command output (test names, pass/fail), never code or secrets. Don't upload artifacts from private code.
+- Logs are public, so check jobs print only ✓/✗ per command; reproduce a failure locally. The job that runs private code
+  gets no token and no write permissions; statuses are posted by a separate job. Don't upload artifacts from private code.
