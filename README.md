@@ -18,9 +18,9 @@ permissions **Contents: Read**, **Pull requests: Read** (to list open PRs) and *
 | `private-repos.json` | Private repos to check, the apt packages they need, and their check commands. `core`: a video-core tag/SHA checked out next to the repo as `../video-core` (style repos). |
 
 ```yaml
-- uses: Winplaybox/video-actions/private-package@main
+- uses: winplaybox-YT/video-actions/private-package@main
   id: core
-  with: { repo: Winplaybox/video-core, ref: v0.1.0, token: "${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}" }
+  with: { repo: winplaybox-YT/video-core, ref: v0.1.0, token: "${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}" }
 - run: npm install --no-save "${{ steps.core.outputs.tarball }}"
 ```
 

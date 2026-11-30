@@ -1,7 +1,7 @@
 name: Install a private Winplaybox package
 description: Checks out a private repo at a pinned ref with a read-only token, builds it and packs it into a tarball.
 inputs:
-  repo: { description: "owner/name, e.g. Winplaybox/video-core", required: true }
+  repo: { description: "owner/name, e.g. winplaybox-YT/video-core", required: true }
   ref: { description: "tag or SHA to pin", required: true }
   token: { description: "read-only token (secrets.WINPLAYBOX_PRIVATE_TOKEN)", required: true }
 outputs:

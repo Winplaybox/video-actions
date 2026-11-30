@@ -1,5 +1,5 @@
 name: Private repo checks
-# Actions don't run in private Winplaybox repos, so their PRs and main are checked here and the result is
+# Actions don't run in private winplaybox-YT repos, so their PRs and main are checked here and the result is
 # posted back as the "video-actions/check" commit status. Never triggered by pull_request: the token is
 # only ever available to this repo's own workflow code.
 # The check job runs private code, so it gets no token and no write access; plan/report never run private code.
@@ -59,7 +59,7 @@ jobs:
       - if: matrix.core
         uses: actions/checkout@v4
         with:
-          repository: Winplaybox/video-core
+          repository: winplaybox-YT/video-core
           ref: ${{ matrix.core }}
           token: ${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}
           path: work/video-core

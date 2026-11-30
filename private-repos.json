@@ -1,6 +1,6 @@
 [
   {
-    "repo": "Winplaybox/video-core",
+    "repo": "winplaybox-YT/video-core",
     "apt": [
       "ffmpeg"
     ],
@@ -11,7 +11,7 @@
     ]
   },
   {
-    "repo": "Winplaybox/style-neon-arcade",
+    "repo": "winplaybox-YT/style-neon-arcade",
     "core": "954110acc106d3dab44aa509bbd42d02e674b3e6",
     "apt": [
       "ffmpeg"
