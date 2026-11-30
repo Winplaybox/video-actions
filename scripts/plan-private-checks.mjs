@@ -4,6 +4,11 @@ import { CONTEXT, gh, setStatus } from "./github.mjs";
 
 export { CONTEXT };
 
+// A "pending" status older than this means its run died before reporting, so the commit is planned again.
+const PENDING_TTL_MS = 2 * 60 * 60 * 1000;
+export const stale = (status, now = Date.now()) =>
+  status.state === "pending" && now - Date.parse(status.updated_at) > PENDING_TTL_MS;
+
 export function pending(repos, heads, statuses, limit = 10) {
   const out = [];
   for (const r of repos) {
