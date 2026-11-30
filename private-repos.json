@@ -1,7 +1,26 @@
 [
   {
     "repo": "Winplaybox/video-core",
-    "apt": ["ffmpeg"],
-    "run": ["npm ci", "npm run check", "./smoke/run.sh"]
+    "apt": [
+      "ffmpeg"
+    ],
+    "run": [
+      "npm ci",
+      "npm run check",
+      "./smoke/run.sh"
+    ]
+  },
+  {
+    "repo": "Winplaybox/style-neon-arcade",
+    "core": "4fd529abcd22f151518dd309842943dc9563453b",
+    "apt": [
+      "ffmpeg"
+    ],
+    "run": [
+      "npm ci",
+      "npm run core",
+      "npm run check",
+      "./smoke/run.sh"
+    ]
   }
 ]

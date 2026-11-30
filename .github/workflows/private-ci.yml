@@ -54,14 +54,22 @@ jobs:
           repository: ${{ matrix.repo }}
           ref: ${{ matrix.sha }}
           token: ${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}
-          path: target
+          path: work/${{ matrix.name }}
+          persist-credentials: false
+      - if: matrix.core
+        uses: actions/checkout@v4
+        with:
+          repository: Winplaybox/video-core
+          ref: ${{ matrix.core }}
+          token: ${{ secrets.WINPLAYBOX_PRIVATE_TOKEN }}
+          path: work/video-core
           persist-credentials: false
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
       - if: join(matrix.apt, ' ') != ''
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ${{ join(matrix.apt, ' ') }} >/dev/null
       - name: Run checks
-        working-directory: target
+        working-directory: work/${{ matrix.name }}
         env:
           RUN: ${{ join(matrix.run, '\n') }}
         # Logs are public and compiler/test output can quote private source, so only pass/fail is printed.

@@ -15,7 +15,7 @@ permissions **Contents: Read**, **Pull requests: Read** (to list open PRs) and *
 |---|---|
 | `.github/workflows/private-ci.yml` | Every 10 min (or by hand): checks each open PR head and default branch of the repos in `private-repos.json` that has no result yet, and posts `video-actions/check` back to that commit. |
 | `private-package/` | Composite action for style/channel repos: check out a private repo at a pinned tag, build, pack, return the `.tgz`. |
-| `private-repos.json` | Private repos to check, the apt packages they need, and their check commands. |
+| `private-repos.json` | Private repos to check, the apt packages they need, and their check commands. `core`: a video-core tag/SHA checked out next to the repo as `../video-core` (style repos). |
 
 ```yaml
 - uses: Winplaybox/video-actions/private-package@main

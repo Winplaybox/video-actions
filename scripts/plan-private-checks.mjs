@@ -8,7 +8,7 @@ export function pending(repos, heads, statuses, limit = 10) {
   const out = [];
   for (const r of repos) {
     for (const sha of new Set(heads[r.repo] ?? [])) {
-      if (!statuses[`${r.repo}@${sha}`]) out.push({ ...r, sha });
+      if (!statuses[`${r.repo}@${sha}`]) out.push({ ...r, name: r.repo.split("/")[1], sha });
     }
   }
   return out.slice(0, limit);
